@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Creador de Cartas de Fútbol</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0f12;--bg2:#13161b;--bg3:#1a1e25;
+  --border:rgba(255,255,255,.07);--border2:rgba(255,255,255,.14);
+  --accent:#00e676;--accent2:#00c853;
+  --text:#e8eaf0;--text2:#9aa0b0;
+}
+html,body{min-height:100vh;background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;font-size:14px;overflow-x:hidden}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* HEADER */
+.hdr{position:sticky;top:0;z-index:100;background:rgba(13,15,18,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.hdr-in{max-width:1600px;margin:0 auto;display:flex;align-items:center;gap:20px;padding:0 18px;height:54px}
+.logo{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:700;flex-shrink:0}
+.logo-g{color:var(--accent)}.logo-w{color:var(--text)}
+.hdr-nav{display:flex;gap:2px;flex:1;justify-content:center}
+.nb{background:none;border:none;cursor:pointer;color:var(--text2);font-size:13px;font-weight:500;padding:6px 16px;border-radius:6px;transition:all .2s}
+.nb:hover{background:var(--bg3);color:var(--text)}
+.nb.on{color:var(--accent);border-bottom:2px solid var(--accent);border-radius:0}
+.dl-btn{display:flex;align-items:center;gap:6px;background:var(--accent);color:#000;border:none;cursor:pointer;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:700;transition:all .2s;flex-shrink:0}
+.dl-btn:hover{background:var(--accent2);box-shadow:0 4px 14px rgba(0,230,118,.35);transform:translateY(-1px)}
+
+/* LAYOUT */
+.app{display:grid;grid-template-columns:270px 1fr 310px;min-height:calc(100vh - 54px);max-width:1600px;margin:0 auto}
+
+/* SIDEBAR LEFT */
+.sl{border-right:1px solid var(--border);padding:14px;overflow-y:auto;background:var(--bg2);display:flex;flex-direction:column;gap:11px}
+.sl-title{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text2)}
+.filters{display:flex;flex-wrap:wrap;gap:5px}
+.fb{background:var(--bg3);border:1px solid var(--border);color:var(--text2);font-size:11px;padding:4px 10px;border-radius:20px;cursor:pointer;transition:all .2s}
+.fb:hover{border-color:var(--accent);color:var(--accent)}
+.fb.on{background:var(--accent);color:#000;border-color:var(--accent);font-weight:700}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;overflow-y:auto}
+.gi{position:relative;cursor:pointer;border-radius:8px;overflow:hidden;aspect-ratio:.7;border:2px solid transparent;transition:all .25s;background:var(--bg3)}
+.gi canvas{width:100%;height:100%;display:block;transition:transform .3s}
+.gi:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.6)}
+.gi:hover canvas{transform:scale(1.05)}
+.gi.on{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,230,118,.3)}
+.gi-badge{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.85));color:#fff;font-size:9px;font-weight:600;text-align:center;padding:14px 3px 4px;opacity:0;transition:opacity .2s;pointer-events:none}
+.gi:hover .gi-badge{opacity:1}
+.gi-chk{position:absolute;top:4px;right:4px;width:17px;height:17px;background:var(--accent);border-radius:50%;display:none;align-items:center;justify-content:center;font-size:9px;color:#000;font-weight:900}
+.gi.on .gi-chk{display:flex}
+.add-tpl{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--bg3);border:1px dashed var(--border2);color:var(--text2);font-size:12px;padding:9px;border-radius:8px;cursor:pointer;transition:all .2s;margin-top:3px}
+.add-tpl:hover{border-color:var(--accent);color:var(--accent);background:rgba(0,230,118,.04)}
+
+/* CENTRO */
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px 18px;gap:14px;background:radial-gradient(ellipse at 50% 20%,rgba(0,230,118,.04) 0%,transparent 60%),var(--bg);position:relative}
+.topbar{display:flex;gap:9px}
+.cpb{display:flex;align-items:center;gap:6px;background:var(--bg3);border:1px solid var(--border2);color:var(--text2);font-size:12px;padding:7px 13px;border-radius:8px;cursor:pointer;transition:all .2s}
+.cpb:hover{border-color:var(--accent);color:var(--accent)}
+
+/* CARD STAGE */
+.stage-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;perspective:1000px}
+.stage{position:relative;width:320px;height:460px;border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.75),0 0 0 1px var(--border);animation:none;flex-shrink:0;background:#111;transition:transform 0.6s ease-in-out;transform-style:preserve-3d}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-.3deg)}50%{transform:translateY(-7px) rotate(.3deg)}}
+
+.stage::after{content:'';position:absolute;inset:0;z-index:10;background:linear-gradient(130deg,rgba(255,255,255,.13) 0%,transparent 50%,rgba(255,255,255,.05) 100%);pointer-events:none;border-radius:16px}
+#cardBg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+#cardBgCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+.phwrap{position:absolute;top:11%;left:50%;transform:translateX(-50%);width:68%;height:54%;overflow:hidden;cursor:grab;z-index:2}
+.phwrap:active{cursor:grabbing}
+#phImg{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;object-position:top center;pointer-events:none;user-select:none;display:none}
+.ph-hint{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:9px;color:rgba(255,255,255,.5);background:rgba(0,0,0,.45);padding:2px;opacity:0;transition:opacity .3s;pointer-events:none}
+.phwrap:hover .ph-hint{opacity:1}
+
+.overlay{position:absolute;inset:0;z-index:3;pointer-events:none}
+#oRating{position:absolute;top:5.5%;left:8.5%;font-size:44px;font-weight:900;line-height:1;font-style:italic}
+#oPos{position:absolute;top:18.5%;left:8.5%;font-size:18px;font-weight:800;letter-spacing:.05em}
+#oFlag{position:absolute;top:26%;left:8%;width:40px;height:26px}
+#oFlag img{width:100%;height:100%;object-fit:contain;border-radius:2px}
+#oClub{position:absolute;top:33%;left:8%;width:38px;height:38px}
+#oClub img{width:100%;height:100%;object-fit:contain}
+#oName{position:absolute;bottom:27%;left:0;right:0;text-align:center;font-size:22px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+.co-stats{position:absolute;bottom:7%;left:0;right:0;display:flex;justify-content:center;gap:22px;pointer-events:none}
+.sc{display:flex;flex-direction:column;gap:2px}
+.si{display:flex;align-items:baseline;gap:4px}
+.sv{font-size:17px;font-weight:900}
+.sk{font-size:9px;font-weight:700;letter-spacing:.06em}
+
+.phctrl{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:11px 15px;width:320px;display:none;flex-direction:column;gap:7px}
+.phctrl label{font-size:11px;color:var(--text2);display:flex;flex-direction:column;gap:3px}
+.phctrl input[type=range]{width:100%}
+.face-tog{display:flex;border-radius:8px;overflow:hidden;border:1px solid var(--border2)}
+.ftb{flex:1;background:var(--bg3);border:none;color:var(--text2);font-size:13px;padding:8px 16px;cursor:pointer;transition:all .2s}
+.ftb.on{background:var(--accent);color:#000;font-weight:700}
+
+/* SIDEBAR RIGHT */
+.sr{border-left:1px solid var(--border);background:var(--bg2);display:flex;flex-direction:column;overflow-y:auto}
+.tabs{display:flex;border-bottom:1px solid var(--border)}
+.tab{flex:1;background:none;border:none;cursor:pointer;font-size:12px;font-weight:600;color:var(--text2);padding:12px 5px;transition:all .2s;border-bottom:2px solid transparent}
+.tab:hover{color:var(--text)}
+.tab.on{color:var(--accent);border-bottom-color:var(--accent)}
+.tc{display:none;flex-direction:column;gap:11px;padding:15px;flex:1}
+.tc.on{display:flex}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fg label{font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.06em}
+.fg input,.fg select{background:var(--bg3);border:1px solid var(--border2);color:var(--text);font-size:13px;padding:7px 10px;border-radius:7px;outline:none;transition:border-color .2s;width:100%}
+.fg input:focus,.fg select:focus{border-color:var(--accent)}
+.sg{display:flex;flex-direction:column;gap:9px}
+.sr-row{display:flex;flex-direction:column;gap:3px}
+.slr{display:flex;justify-content:space-between;align-items:center}
+.slr span{font-size:12px;font-weight:600;color:var(--text2)}
+.slr .sv2{color:var(--accent);font-weight:700;font-size:13px}
+.sr-row input[type=range]{width:100%;margin-top:2px}
+.cr{display:flex;align-items:center;gap:9px}
+.cr input[type=color]{width:34px;height:34px;border:none;border-radius:6px;cursor:pointer;padding:2px;background:var(--bg3)}
+.cr span{font-size:12px;color:var(--text2)}
+.act{display:flex;gap:8px;padding:15px;border-top:1px solid var(--border);margin-top:auto}
+.prevbtn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--accent);color:#000;border:none;cursor:pointer;padding:10px;border-radius:8px;font-size:13px;font-weight:700;transition:all .2s}
+.prevbtn:hover{background:var(--accent2)}
+.clrbtn{display:flex;align-items:center;gap:5px;background:var(--bg3);border:1px solid var(--border2);color:var(--text2);font-size:12px;padding:10px 13px;border-radius:8px;cursor:pointer;transition:all .2s}
+.clrbtn:hover{border-color:#ff5252;color:#ff5252}
+
+/* MODAL */
+.modal{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.88);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center}
+.mbox{background:var(--bg2);border:1px solid var(--border2);border-radius:16px;padding:26px;max-width:460px;width:94%;display:flex;flex-direction:column;align-items:center;gap:18px;position:relative;animation:min .3s ease}
+@keyframes min{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+.mclose{position:absolute;top:13px;right:15px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);width:27px;height:27px;border-radius:50%;cursor:pointer;font-size:13px;transition:all .2s}
+.mclose:hover{background:#ff5252;color:#fff;border-color:#ff5252}
+.mbox h3{font-size:16px;font-weight:700}
+#prevCanvas{max-width:290px;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+.dlbig{display:flex;align-items:center;gap:8px;background:var(--accent);color:#000;border:none;cursor:pointer;padding:12px 26px;border-radius:10px;font-size:15px;font-weight:700;transition:all .2s;box-shadow:0 4px 16px rgba(0,230,118,.25)}
+.dlbig:hover{background:var(--accent2);transform:translateY(-2px)}
+
+/* TOAST */
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(60px);background:var(--accent);color:#000;font-weight:700;font-size:13px;padding:10px 22px;border-radius:20px;z-index:9999;opacity:0;transition:all .3s;pointer-events:none;box-shadow:0 4px 20px rgba(0,230,118,.3)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* placeholder */
+.ph-pl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;z-index:1}
+.ph-pl p{font-size:11px;font-weight:600;text-align:center;opacity:.4;padding:0 20px}
+
+@media(max-width:900px){.app{grid-template-columns:1fr}.sl{display:none}.sr{border-left:none;border-top:1px solid var(--border)}}
+</style>
+
+<style id="chatgpt-upgrade">
+.center{justify-content:flex-start!important;padding-top:20px!important;overflow-y:auto}
+.stage-wrap{align-items:center!important}
+.stage{margin:auto!important}
+.gallery{overflow-y:auto!important;overflow-x:hidden!important}
+.stage::before{
+content:'';
+position:absolute;
+inset:-20%;
+background:linear-gradient(135deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);
+animation:cardShine 4s linear infinite;
+pointer-events:none;
+z-index:4;
+}
+@keyframes cardShine{
+0%{transform:translateX(-150%) rotate(20deg)}
+100%{transform:translateX(150%) rotate(20deg)}
+}
+#phImg{
+object-fit:contain!important;
+filter:drop-shadow(0 0 10px rgba(255,255,255,.35));
+}
+</style>
+
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-in">
+    <div class="logo">
+      <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
+        <circle cx="16" cy="16" r="14" stroke="#00e676" stroke-width="2"/>
+        <path d="M16 5l3 8h8l-6.5 5 2.5 8L16 21l-7 5 2.5-8L5 13h8z" fill="#00e676" opacity=".85"/>
+      </svg>
+      <span class="logo-g">Football</span><span class="logo-w"> Card Creator</span>
+    </div>
+    <nav class="hdr-nav">
+      <button class="nb on" id="nb1">Crear carta</button>
+      <button class="nb" id="nb2">Plantillas</button>
+    </nav>
+    <button class="dl-btn" id="btnDl">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Descargar
+    </button>
+  </div>
+</header>
+
+<main class="app">
+
+  <!-- GALERÍA -->
+  <aside class="sl">
+    <div class="sl-title">Diseños de cartas</div>
+    <div class="filters" id="filters">
+      <button class="fb on" data-f="all">Todos</button>
+      <button class="fb" data-f="oro">Oro</button>
+      <button class="fb" data-f="plata">Plata</button>
+      <button class="fb" data-f="bronce">Bronce</button>
+      <button class="fb" data-f="totw">TOTW</button>
+      <button class="fb" data-f="toty">TOTY</button>
+      <button class="fb" data-f="tots">TOTS</button>
+      <button class="fb" data-f="iconos">Iconos</button>
+      <button class="fb" data-f="leyendas">Leyendas</button>
+    </div>
+    <div class="gallery" id="gallery"></div>
+    <button class="add-tpl" id="btnAddTpl">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Agregar plantilla
+    </button>
+    <input type="file" id="inputTpl" accept="image/*" style="display:none"/>
+  </aside>
+
+  <!-- CENTRO -->
+  <section class="center">
+    <div class="topbar">
+      <button class="cpb" id="btnPhoto">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        Cambiar foto
+      </button>
+      <input type="file" id="inputPhoto" accept="image/*" style="display:none"/>
+    </div>
+
+    <div class="stage-wrap">
+      <div class="stage" id="stage">
+        <canvas id="cardBgCanvas"></canvas>
+        <img id="cardBg" alt=""/>
+        <div class="phwrap" id="phwrap">
+          <img id="phImg" alt="jugador" draggable="false"/>
+          <div class="ph-hint">Arrastra · Rueda = zoom</div>
+        </div>
+        <div class="overlay">
+          <div id="oRating">91</div>
+          <div id="oPos">DC</div>
+          <div id="oFlag"><img id="flagImg" alt=""/></div>
+          <div id="oClub"><img id="clubImg" alt=""/></div>
+          <div id="oName">MESSI</div>
+          <div class="co-stats">
+            <div class="sc">
+              <div class="si"><span class="sv" id="s0">81</span><span class="sk" id="k0">RIT</span></div>
+              <div class="si"><span class="sv" id="s1">89</span><span class="sk" id="k1">TIR</span></div>
+              <div class="si"><span class="sv" id="s2">90</span><span class="sk" id="k2">PAS</span></div>
+            </div>
+            <div class="sc">
+              <div class="si"><span class="sv" id="s3">94</span><span class="sk" id="k3">REG</span></div>
+              <div class="si"><span class="sv" id="s4">34</span><span class="sk" id="k4">DEF</span></div>
+              <div class="si"><span class="sv" id="s5">64</span><span class="sk" id="k5">FÍS</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="phctrl" id="phctrl">
+        <label>Tamaño <input type="range" id="rScale" min="50" max="300" value="100" step="1"/></label>
+        <label>Posición X <input type="range" id="rPX" min="-200" max="200" value="0" step="1"/></label>
+        <label>Posición Y <input type="range" id="rPY" min="-200" max="200" value="0" step="1"/></label>
+      </div>
+
+      <div class="face-tog">
+        <button class="ftb on" id="ftFront">Frontal</button>
+        <button class="ftb" id="ftBack">Posterior</button>
+        <button class="ftb" id="ft3D">🔄 3D</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANEL DERECHO -->
+  <aside class="sr">
+    <div class="tabs">
+      <button class="tab on" data-t="info">Información</button>
+      <button class="tab" data-t="stats">Estadísticas</button>
+      <button class="tab" data-t="estilo">Estilos</button>
+    </div>
+
+    <div class="tc on" id="tc-info">
+      <div class="fr">
+        <div class="fg"><label>Nombre</label><input type="text" id="fN" value="Lionel" placeholder="Nombre"/></div>
+        <div class="fg"><label>Apellido</label><input type="text" id="fA" value="Messi" placeholder="Apellido"/></div>
+      </div>
+      <div class="fr">
+        <div class="fg"><label>Posición</label>
+          <select id="fPos">
+            <option>DC</option><option>ED</option><option>EI</option>
+            <option>MC</option><option>MCO</option><option>MCD</option>
+            <option>MD</option><option>MI</option>
+            <option>DFC</option><option>LD</option><option>LI</option><option>PT</option>
+          </select>
+        </div>
+        <div class="fg"><label>Valoración</label><input type="number" id="fVal" value="91" min="1" max="99"/></div>
+      </div>
+      <div class="fr">
+        <div class="fg"><label>País</label>
+          <select id="fPais">
+            <option value="ar">🇦🇷 Argentina</option><option value="br">🇧🇷 Brasil</option>
+            <option value="fr">🇫🇷 Francia</option><option value="es">🇪🇸 España</option>
+            <option value="de">🇩🇪 Alemania</option><option value="pt">🇵🇹 Portugal</option>
+            <option value="gb">🇬🇧 Inglaterra</option><option value="it">🇮🇹 Italia</option>
+            <option value="nl">🇳🇱 Países Bajos</option><option value="co">🇨🇴 Colombia</option>
+            <option value="uy">🇺🇾 Uruguay</option><option value="us">🇺🇸 USA</option>
+            <option value="mx">🇲🇽 México</option><option value="sn">🇸🇳 Senegal</option>
+            <option value="ng">🇳🇬 Nigeria</option><option value="hr">🇭🇷 Croacia</option>
+            <option value="ma">🇲🇦 Marruecos</option><option value="jp">🇯🇵 Japón</option>
+            <option value="ec">🇪🇨 Ecuador</option><option value="pe">🇵🇪 Perú</option>
+            <option value="ch">🇨🇭 Suiza</option><option value="at">🇦🇹 Austria</option>
+            <option value="se">🇸🇪 Suecia</option><option value="cz">🇨🇿 Chequia</option>
+            <option value="be">🇧🇪 Bélgica</option><option value="kr">🇰🇷 Corea del Sur</option>
+            <option value="au">🇦🇺 Australia</option><option value="eg">🇪🇬 Egipto</option>
+            <option value="gh">🇬🇭 Ghana</option><option value="ca">🇨🇦 Canadá</option>
+            <option value="sa">🇸🇦 Arabia Saudí</option><option value="ie">🇮🇪 Irlanda</option>
+          </select>
+        </div>
+        <div class="fg"><label>Equipo</label>
+          <select id="fEq">
+            <option value="fcb">FC Barcelona</option><option value="rma">Real Madrid</option>
+            <option value="mci">Man. City</option><option value="lfc">Liverpool</option>
+            <option value="che">Chelsea</option><option value="mau">Man. United</option>
+            <option value="psg">PSG</option><option value="bay">Bayern</option>
+            <option value="juv">Juventus</option><option value="ama">Inter Miami</option>
+            <option value="atm">Atlético Madrid</option><option value="bvb">Dortmund</option>
+            <option value="ars">Arsenal</option><option value="nap">Napoli</option>
+            <option value="acm">AC Milan</option><option value="int">Inter Milán</option>
+            <option value="bnf">Benfica</option><option value="por">Porto</option>
+            <option value="afc">Ajax</option><option value="spurs">Tottenham</option>
+            <option value="lal">Lazio</option><option value="rom">Roma</option>
+            <option value="bet">Real Betis</option><option value="scp">Sporting CP</option>
+            <option value="gal">Galatasaray</option><option value="fen">Fenerbahçe</option>
+          </select>
+      </div>
+      <div class="fr">
+        <div class="fg"><label>Liga</label>
+          <select id="fLiga">
+            <option>LaLiga</option><option>Premier League</option>
+            <option>Bundesliga</option><option>Serie A</option>
+            <option>Ligue 1</option><option>MLS</option><option>Liga MX</option>
+          </select>
+        </div>
+        <div class="fg"><label>Número</label><input type="number" id="fNum" value="10" min="1" max="99"/></div>
+      </div>
+    </div>
+
+    <div class="tc" id="tc-stats">
+      <div class="fg" style="margin-bottom:6px">
+        <label>Tipo de jugador</label>
+        <select id="fTipo">
+          <option value="campo">Jugador de campo</option>
+          <option value="portero">Portero</option>
+        </select>
+      </div>
+      <div class="sg" id="statsGrid"></div>
+    </div>
+
+    <div class="tc" id="tc-estilo">
+      <div class="fg"><label>Color nombre</label>
+        <div class="cr"><input type="color" id="cN" value="#1a1000"/><span>Nombre en la carta</span></div>
+      </div>
+      <div class="fg"><label>Color estadísticas</label>
+        <div class="cr"><input type="color" id="cS" value="#1a1000"/><span>Números stats</span></div>
+      </div>
+      <div class="fg"><label>Color valoración</label>
+        <div class="cr"><input type="color" id="cR" value="#1a1000"/><span>Número general</span></div>
+      </div>
+      <div class="fg"><label>Color posición</label>
+        <div class="cr"><input type="color" id="cP" value="#1a1000"/><span>Posición del jugador</span></div>
+      </div>
+      <div class="fg" style="margin-top:8px"><label>Tamaño nombre</label>
+        <input type="range" id="sN" min="10" max="38" value="22" step="1"/>
+      </div>
+      <div class="fg"><label>Oscurecer carta</label>
+        <input type="range" id="oDark" min="0" max="80" value="0" step="1"/>
+        <small style="color:var(--text2);font-size:11px">Mejora la legibilidad del texto</small>
+      </div>
+    </div>
+
+    <div class="act">
+      <button class="prevbtn" id="btnPrev">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M20 13s-3.6 6-10 6S2 13 2 13s3.6-6 10-6 10 6 10 6z"/></svg>
+        Vista previa
+      </button>
+      <button class="clrbtn" id="btnClr">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
+        Limpiar
+      </button>
+    </div>
+  </aside>
+
+</main>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+  <div class="mbox">
+    <button class="mclose" id="mclose">✕</button>
+    <h3>Vista previa de tu carta</h3>
+    <canvas id="prevCanvas"></canvas>
+    <button class="dlbig" id="btnDlFinal">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Descargar PNG
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   FOOTBALL CARD CREATOR — Script completo autocontenido
+   ============================================================ */
+
+// ---- DATOS CARTAS ----
+const CARDS = [
+ { id: "gold_base", name: "Oro Común", cat: "Oro", colors: ["#dfb15b", "#cfa24b", "#6a4e17"], text: "#1c1404", shine: "#ffffff", pattern: "plain" },
+  { id: "gold_rare", name: "Oro Brillante", cat: "Oro", colors: ["#ffe17d", "#e5b73b", "#7c590c"], text: "#241802", shine: "#ffffff", pattern: "diagonal" },
+  { id: "gold_premium", name: "Oro Premium", cat: "Oro", colors: ["#fff2a3", "#ffd24d", "#8f6706"], text: "#241802", shine: "#ffffff", pattern: "waves" },
+  { id: "gold_ultimate", name: "Oro Campeón", cat: "Oro", colors: ["#ffd700", "#b8860b", "#4b3621"], text: "#ffffff", shine: "#ffffff", pattern: "radial" },
+  { id: "gold_black", name: "Oro Negro Eclipse", cat: "Oro", colors: ["#1c1a17", "#d4af37", "#11100e"], text: "#f3e5ab", shine: "#d4af37", pattern: "lines" },
+  { id: "gold_rose", name: "Oro Rosa Luxury", cat: "Oro", colors: ["#fddde6", "#e0a899", "#5e3e35"], text: "#fff0f5", shine: "#ffffff", pattern: "diagonal" },
+  { id: "gold_frost", name: "Oro Escarchado", cat: "Oro", colors: ["#fff9e6", "#e5c158", "#3a4f5c"], text: "#1a2630", shine: "#a6caf0", pattern: "frost" },
+  { id: "gold_stripes", name: "Oro Rayado", cat: "Oro", colors: ["#fad961", "#f76b1c", "#4a1204"], text: "#ffffff", shine: "#ffffff", pattern: "stripes" },
+  { id: "gold_glitch", name: "Oro Glitch Cyber", cat: "Oro", colors: ["#ffe57f", "#ff9100", "#212121"], text: "#ffffff", shine: "#00e5ff", pattern: "glitch" },
+  { id: "gold_vintage", name: "Oro Antiguo Retoño", cat: "Oro", colors: ["#e6ca65", "#bfa13f", "#403511"], text: "#f7f4eb", shine: "#dfd5b1", pattern: "plain" },
+
+  // PLATA SERIES (11-20)
+  { id: "silver_base", name: "Plata Estándar", cat: "Plata", colors: ["#dcdcdc", "#b8b8b8", "#595959"], text: "#1a1a1a", shine: "#ffffff", pattern: "plain" },
+  { id: "silver_rare", name: "Plata Especial", cat: "Plata", colors: ["#f2f2f2", "#cfd8dc", "#607d8b"], text: "#0f172a", shine: "#ffffff", pattern: "diagonal" },
+  { id: "silver_metallic", name: "Plata Cromada", cat: "Plata", colors: ["#ffffff", "#94a3b8", "#334155"], text: "#ffffff", shine: "#ffffff", pattern: "waves" },
+  { id: "silver_dark", name: "Plata Oscura", cat: "Plata", colors: ["#94a3b8", "#475569", "#0f172a"], text: "#f1f5f9", shine: "#cbd5e1", pattern: "lines" },
+  { id: "silver_neon", name: "Plata Cyberpunk", cat: "Plata", colors: ["#e2e8f0", "#cbd5e1", "#1e1e2f"], text: "#00ffcc", shine: "#00ffcc", pattern: "glitch" },
+  { id: "silver_alloy", name: "Aleación Fuerte", cat: "Plata", colors: ["#bdc3c7", "#95a5a6", "#2c3e50"], text: "#ffffff", shine: "#bdc3c7", pattern: "radial" },
+  { id: "silver_platinum", name: "Platino Supremo", cat: "Plata", colors: ["#ffffff", "#e2e8f0", "#475569"], text: "#1e293b", shine: "#ffffff", pattern: "diagonal" },
+  { id: "silver_carbon", name: "Plata Carbono", cat: "Plata", colors: ["#7f8c8d", "#34495e", "#1a252f"], text: "#ecf0f1", shine: "#95a5a6", pattern: "stripes" },
+  { id: "silver_blue", name: "Plata Glacial", cat: "Plata", colors: ["#e0f7fa", "#b2ebf2", "#006064"], text: "#ffffff", shine: "#00e5ff", pattern: "frost" },
+  { id: "silver_light", name: "Plata Alba", cat: "Plata", colors: ["#ffffff", "#f1f5f9", "#cbd5e1"], text: "#334155", shine: "#94a3b8", pattern: "plain" },
+
+  // BRONCE SERIES (21-30)
+  { id: "bronze_base", name: "Bronce Común", cat: "Bronce", colors: ["#b87333", "#a0522d", "#4a2306"], text: "#fdf6e2", shine: "#ffffff", pattern: "plain" },
+  { id: "bronze_rare", name: "Bronce Brillante", cat: "Bronce", colors: ["#cd7f32", "#8b5a2b", "#3e1f05"], text: "#fffdf9", shine: "#ffffff", pattern: "diagonal" },
+  { id: "bronze_aged", name: "Bronce Oxidado", cat: "Bronce", colors: ["#a0522d", "#6e3b12", "#261102"], text: "#e0cfb3", shine: "#4ea3a1", pattern: "frost" },
+  { id: "bronze_copper", name: "Cobre Pulido", cat: "Bronce", colors: ["#d35400", "#e67e22", "#2c3e50"], text: "#ffffff", shine: "#ffffff", pattern: "waves" },
+  { id: "bronze_heavy", name: "Bronce Forjado", cat: "Bronce", colors: ["#b8860b", "#5c4033", "#1a0f0a"], text: "#f5deb3", shine: "#b8860b", pattern: "lines" },
+  { id: "bronze_sun", name: "Atardecer Bronce", cat: "Bronce", colors: ["#e27b3a", "#9c4613", "#421600"], text: "#ffffff", shine: "#ffab73", pattern: "radial" },
+  { id: "bronze_desert", name: "Desierto Bereber", cat: "Bronce", colors: ["#d2b48c", "#b58958", "#5c3d19"], text: "#ffffff", shine: "#f5f5dc", pattern: "stripes" },
+  { id: "bronze_rust", name: "Metal Corrosivo", cat: "Bronce", colors: ["#ba4a00", "#78281f", "#1c0604"], text: "#f9ebd2", shine: "#f39c12", pattern: "glitch" },
+  { id: "bronze_mud", name: "Tierra Noble", cat: "Bronce", colors: ["#8a6d51", "#664c35", "#2d1f11"], text: "#f9f6f0", shine: "#8a6d51", pattern: "plain" },
+  { id: "bronze_gilded", name: "Bronce Bañado", cat: "Bronce", colors: ["#cca47c", "#916943", "#281809"], text: "#fff1e0", shine: "#ffe0b3", pattern: "diagonal" },
+
+  // TOTW SERIES (31-40)
+  { id: "totw_base", name: "TOTW Estándar", cat: "TOTW", colors: ["#1c1a17", "#000000", "#e5b83b"], text: "#e5b83b", shine: "#e5b83b", pattern: "lines" },
+  { id: "totw_gold", name: "TOTW Oro Especial", cat: "TOTW", colors: ["#2d2922", "#11100e", "#ffdf7a"], text: "#ffdf7a", shine: "#ffffff", pattern: "diagonal" },
+  { id: "totw_black", name: "TOTW Dark Onyx", cat: "TOTW", colors: ["#000000", "#1c1c1c", "#2d3748"], text: "#ffbd14", shine: "#ffffff", pattern: "waves" },
+  { id: "totw_bright", name: "TOTW Eléctrico", cat: "TOTW", colors: ["#111111", "#050505", "#ffea00"], text: "#ffea00", shine: "#00ffff", pattern: "glitch" },
+  { id: "totw_premium", name: "TOTW Premium", cat: "TOTW", colors: ["#26221c", "#0d0c0a", "#cca233"], text: "#f5cb5c", shine: "#ffffff", pattern: "radial" },
+  { id: "totw_shadow", name: "TOTW Silueta", cat: "TOTW", colors: ["#141414", "#242424", "#0f172a"], text: "#e2e8f0", shine: "#ffd700", pattern: "stripes" },
+  { id: "totw_classic", name: "TOTW Histórico", cat: "TOTW", colors: ["#1f1c18", "#0f0e0c", "#8c6c23"], text: "#ecd189", shine: "#b89742", pattern: "plain" },
+  { id: "totw_fire", name: "TOTW Infierno", cat: "TOTW", colors: ["#1a0f0f", "#000000", "#e65100"], text: "#ffb74d", shine: "#ff5722", pattern: "diagonal" },
+  { id: "totw_future", name: "TOTW Cyberpunk", cat: "TOTW", colors: ["#0d0d13", "#020205", "#651fff"], text: "#00e5ff", shine: "#651fff", pattern: "glitch" },
+  { id: "totw_legend", name: "TOTW Leyenda Viva", cat: "TOTW", colors: ["#14120e", "#000000", "#bfa15f"], text: "#fcebc2", shine: "#ffffff", pattern: "frost" },
+
+  // TOTY SERIES (41-50)
+  { id: "toty_blue", name: "TOTY Oficial", cat: "TOTY", colors: ["#0c1b40", "#061026", "#ffd700"], text: "#ffd700", shine: "#ffffff", pattern: "diagonal" },
+  { id: "toty_rare", name: "TOTY Cristal Cristalino", cat: "TOTY", colors: ["#0f2352", "#050e24", "#1d4ed8"], text: "#fff3ad", shine: "#60a5fa", pattern: "frost" },
+  { id: "toty_gold_mix", name: "TOTY Híbrido Oro", cat: "TOTY", colors: ["#1e3a8a", "#1d4ed8", "#fbbf24"], text: "#ffffff", shine: "#fbbf24", pattern: "waves" },
+  { id: "toty_dark", name: "TOTY Deep Sapphire", cat: "TOTY", colors: ["#020617", "#1e1b4b", "#cca233"], text: "#fef08a", shine: "#ffffff", pattern: "lines" },
+  { id: "toty_cyber", name: "TOTY Cyber Volt", cat: "TOTY", colors: ["#172554", "#030712", "#00f5ff"], text: "#ffffff", shine: "#00f5ff", pattern: "glitch" },
+  { id: "toty_pulse", name: "TOTY Cosmos", cat: "TOTY", colors: ["#1e293b", "#0f172a", "#3b82f6"], text: "#f8fafc", shine: "#60a5fa", pattern: "radial" },
+  { id: "toty_royal", name: "TOTY Corona Real", cat: "TOTY", colors: ["#1e1b4b", "#311042", "#ffd700"], text: "#ffd700", shine: "#ffffff", pattern: "diagonal" },
+  { id: "toty_aurora", name: "TOTY Aurora Boreal", cat: "TOTY", colors: ["#041a40", "#022c22", "#34d399"], text: "#ffffff", shine: "#6ee7b7", pattern: "waves" },
+  { id: "toty_starlight", name: "TOTY Polvo Estelar", cat: "TOTY", colors: ["#0b132b", "#1c2541", "#5bc0be"], text: "#ffffff", shine: "#ffffff", pattern: "frost" },
+  { id: "toty_hyper", name: "TOTY Hiper-Dimensión", cat: "TOTY", colors: ["#03001e", "#7303c0", "#ec38bc"], text: "#fdeff9", shine: "#ec38bc", pattern: "glitch" },
+
+  // TOTS SERIES (51-60)
+  { id: "tots_gold", name: "TOTS Oficial", cat: "TOTS", colors: ["#043927", "#011c13", "#dfb646"], text: "#dfb646", shine: "#ffffff", pattern: "waves" },
+  { id: "tots_blue", name: "TOTS Comunidad", cat: "TOTS", colors: ["#0b3c5d", "#062233", "#d9b310"], text: "#ffffff", shine: "#ffffff", pattern: "diagonal" },
+  { id: "tots_rare", name: "TOTS Ultimate", cat: "TOTS", colors: ["#0d47a1", "#002171", "#ffd700"], text: "#ffd700", shine: "#ffffff", pattern: "lines" },
+  { id: "tots_emerald", name: "TOTS Esmeralda", cat: "TOTS", colors: ["#004d40", "#002419", "#00e676"], text: "#ffffff", shine: "#00e676", pattern: "radial" },
+  { id: "tots_mint", name: "TOTS Menta Fresca", cat: "TOTS", colors: ["#155e75", "#083344", "#2dd4bf"], text: "#f0fdfa", shine: "#2dd4bf", pattern: "frost" },
+  { id: "tots_purple", name: "TOTS Amatista", cat: "TOTS", colors: ["#4a148c", "#1a0033", "#ea80fc"], text: "#ffffff", shine: "#ea80fc", pattern: "glitch" },
+  { id: "tots_sunset", name: "TOTS Atardecer Magno", cat: "TOTS", colors: ["#7c2d12", "#431407", "#f97316"], text: "#fff7ed", shine: "#f97316", pattern: "stripes" },
+  { id: "tots_platinum", name: "TOTS Platino Élite", cat: "TOTS", colors: ["#334155", "#1e293b", "#e2e8f0"], text: "#38bdf8", shine: "#ffffff", pattern: "diagonal" },
+  { id: "tots_nebula", name: "TOTS Nebulosa Galáctica", cat: "TOTS", colors: ["#1e1b4b", "#0f051d", "#ec4899"], text: "#ffffff", shine: "#f472b6", pattern: "waves" },
+  { id: "tots_retro", name: "TOTS Retro Sintetizador", cat: "TOTS", colors: ["#111827", "#030712", "#f43f5e"], text: "#38bdf8", shine: "#f43f5e", pattern: "glitch" },
+
+  // ICONOS SERIES (61-70)
+  { id: "icon_white", name: "Icono Base Blanco", cat: "Iconos", colors: ["#ffffff", "#eaeaea", "#bfa36f"], text: "#1c170e", shine: "#bfa36f", pattern: "plain" },
+  { id: "icon_prime", name: "Icono Prime Oro", cat: "Iconos", colors: ["#ffffff", "#f5ecd7", "#cfaf6c"], text: "#1c170e", shine: "#ffffff", pattern: "diagonal" },
+  { id: "icon_moments", name: "Icono Momentos", cat: "Iconos", colors: ["#fcf8f0", "#eadeca", "#a38044"], text: "#3d2d12", shine: "#ffffff", pattern: "waves" },
+  { id: "icon_toty", name: "Icono TOTY", cat: "Iconos", colors: ["#ffffff", "#0c1b40", "#ffd700"], text: "#ffd700", shine: "#ffffff", pattern: "diagonal" },
+  { id: "icon_carbon", name: "Icono Carbono Imperial", cat: "Iconos", colors: ["#1e293b", "#0f172a", "#d4af37"], text: "#ffd700", shine: "#ffffff", pattern: "lines" },
+  { id: "icon_gilded", name: "Icono Orfebrería", cat: "Iconos", colors: ["#ffffff", "#dfd5c6", "#614e29"], text: "#ffffff", shine: "#d4af37", pattern: "radial" },
+  { id: "icon_vintage", name: "Icono Sepia Reliquia", cat: "Iconos", colors: ["#f4eedb", "#dfd3b6", "#705e38"], text: "#2e240f", shine: "#705e38", pattern: "plain" },
+  { id: "icon_eternal", name: "Icono Eterno Celestial", cat: "Iconos", colors: ["#ffffff", "#dbeafe", "#3b82f6"], text: "#1e3a8a", shine: "#60a5fa", pattern: "frost" },
+  { id: "icon_shadow", name: "Icono Sombra Elegante", cat: "Iconos", colors: ["#111111", "#222222", "#d4af37"], text: "#ffffff", shine: "#d4af37", pattern: "stripes" },
+  { id: "icon_tots", name: "Icono TOTS Híbrido", cat: "Iconos", colors: ["#ffffff", "#043927", "#dfb646"], text: "#dfb646", shine: "#ffffff", pattern: "waves" },
+
+  // HEROES SERIES (71-80)
+  { id: "hero_comic", name: "Héroe Cómic Original", cat: "Héroes", colors: ["#b91c1c", "#7f1d1d", "#facc15"], text: "#facc15", shine: "#ffffff", pattern: "stripes" },
+  { id: "hero_marvel", name: "Héroe Galaxia Suprema", cat: "Héroes", colors: ["#312e81", "#1e1b4b", "#f43f5e"], text: "#ffffff", shine: "#38bdf8", pattern: "waves" },
+  { id: "hero_emerald", name: "Héroe Guardián", cat: "Héroes", colors: ["#065f46", "#064e3b", "#fbbf24"], text: "#ffffff", shine: "#34d399", pattern: "diagonal" },
+  { id: "hero_fire", name: "Héroe Fuego Volcánico", cat: "Héroes", colors: ["#9a3412", "#7c2d12", "#facc15"], text: "#ffffff", shine: "#f97316", pattern: "lines" },
+  { id: "hero_night", name: "Héroe Justiciero Nocturno", cat: "Héroes", colors: ["#0f172a", "#020617", "#6366f1"], text: "#f8fafc", shine: "#818cf8", pattern: "glitch" },
+  { id: "hero_sky", name: "Héroe Tempestad", cat: "Héroes", colors: ["#0369a1", "#0c4a6e", "#e0f2fe"], text: "#ffffff", shine: "#38bdf8", pattern: "frost" },
+  { id: "hero_gold", name: "Héroe Dorado Mítico", cat: "Héroes", colors: ["#d97706", "#78350f", "#fef08a"], text: "#ffffff", shine: "#fef08a", pattern: "radial" },
+  { id: "hero_cyber", name: "Héroe Cyber Vector", cat: "Héroes", colors: ["#4c1d95", "#2e1065", "#a855f7"], text: "#ccfb71", shine: "#a855f7", pattern: "glitch" },
+  { id: "hero_steel", name: "Héroe Acero Inoxidable", cat: "Héroes", colors: ["#475569", "#334155", "#f1f5f9"], text: "#ffffff", shine: "#cbd5e1", pattern: "plain" },
+  { id: "hero_crimson", name: "Héroe Escarlata Fénix", cat: "Héroes", colors: ["#991b1b", "#450a0a", "#f87171"], text: "#ffffff", shine: "#f87171", pattern: "diagonal" },
+
+  // FUTTIES SERIES (81-90)
+  { id: "futties_pink", name: "FUTties Rosa Puro", cat: "FUTties", colors: ["#ec4899", "#9d174d", "#fdf2f8"], text: "#ffffff", shine: "#ffffff", pattern: "diagonal" },
+  { id: "futties_gold", name: "FUTties Premium Oro", cat: "FUTties", colors: ["#ec4899", "#9d174d", "#eab308"], text: "#eab308", shine: "#ffffff", pattern: "waves" },
+  { id: "futties_cyber", name: "FUTties Cyber Neon", cat: "FUTties", colors: ["#f43f5e", "#881337", "#06b6d4"], text: "#ffffff", shine: "#06b6d4", pattern: "glitch" },
+  { id: "futties_dark", name: "FUTties Midnight", cat: "FUTties", colors: ["#1e1b4b", "#581c87", "#f472b6"], text: "#fdf2f8", shine: "#ffffff", pattern: "lines" },
+  { id: "futties_violet", name: "FUTties Orquídea", cat: "FUTties", colors: ["#d946ef", "#701a75", "#fdf4ff"], text: "#ffffff", shine: "#f5d0fe", pattern: "radial" },
+  { id: "futties_candy", name: "FUTties Caramelo ácida", cat: "FUTties", colors: ["#f43f5e", "#be123c", "#10b981"], text: "#ffffff", shine: "#a7f3d0", pattern: "stripes" },
+  { id: "futties_hype", name: "FUTties Hypebeast", cat: "FUTties", colors: ["#000000", "#db2777", "#ffffff"], text: "#ffffff", shine: "#db2777", pattern: "glitch" },
+  { id: "futties_frost", name: "FUTties Escarcha Dulce", cat: "FUTties", colors: ["#fbcfe8", "#ec4899", "#4c1d95"], text: "#ffffff", shine: "#ffffff", pattern: "frost" },
+  { id: "futties_classic", name: "FUTties Retro 2015", cat: "FUTties", colors: ["#f472b6", "#c9186c", "#3b0724"], text: "#ffffff", shine: "#ffffff", pattern: "plain" },
+  { id: "futties_diamond", name: "FUTties Diamante Brillante", cat: "FUTties", colors: ["#f472b6", "#9d174d", "#22d3ee"], text: "#ffffff", shine: "#22d3ee", pattern: "waves" },
+
+  // EVOLUCIONES SERIES (91-95)
+  { id: "evo_green", name: "Evolución Fundadores", cat: "Evoluciones", colors: ["#00ff66", "#003311", "#ffffff"], text: "#ffffff", shine: "#00ff66", pattern: "lines" },
+  { id: "evo_cyber", name: "Evo Matriz Digital", cat: "Evoluciones", colors: ["#050505", "#0f3a1a", "#00ff66"], text: "#00ff66", shine: "#00ff66", pattern: "glitch" },
+  { id: "evo_gold", name: "Evo Destello Maestro", cat: "Evoluciones", colors: ["#112211", "#004d1a", "#eab308"], text: "#ffffff", shine: "#eab308", pattern: "diagonal" },
+  { id: "evo_neon", name: "Evo Radiactivo Volt", cat: "Evoluciones", colors: ["#ccff00", "#112200", "#ffffff"], text: "#ccff00", shine: "#ffffff", pattern: "waves" },
+  { id: "evo_shadow", name: "Evo Sombra Sigilosa", cat: "Evoluciones", colors: ["#1a2e1a", "#0d140d", "#94a3b8"], text: "#ffffff", shine: "#00ff66", pattern: "stripes" },
+
+  // EVENTOS Y ESPECIALES VARIADOS (96-110) - COMPLETANDO MÁS DE 100 DISEÑOS
+  { id: "sp_flashback", name: "Flashback Recuerdos", cat: "Eventos", colors: ["#334155", "#1e293b", "#f8fafc"], text: "#38bdf8", shine: "#ffffff", pattern: "diagonal" },
+  { id: "sp_showdown", name: "Showdown Enfrentamiento", cat: "Eventos", colors: ["#7f1d1d", "#1e293b", "#facc15"], text: "#ffffff", shine: "#facc15", pattern: "stripes" },
+  { id: "sp_onestowatch", name: "Ones to Watch (OTW)", cat: "Eventos", colors: ["#2563eb", "#1d4ed8", "#facc15"], text: "#ffffff", shine: "#facc15", pattern: "glitch" },
+  { id: "sp_shapeshifters", name: "Shapeshifters Mutante", cat: "Especiales", colors: ["#701a75", "#47104a", "#ccff00"], text: "#ccff00", shine: "#ffffff", pattern: "waves" },
+  { id: "sp_futurestars", name: "Future Stars Promesas", cat: "Especiales", colors: ["#fae8ff", "#d946ef", "#4a044e"], text: "#ffffff", shine: "#f5d0fe", pattern: "frost" },
+  { id: "sp_outofposition", name: "Out of Position", cat: "Especiales", colors: ["#111827", "#312e81", "#10b981"], text: "#ffffff", shine: "#10b981", pattern: "lines" },
+  { id: "sp_centurions", name: "Centuriones Hitos", cat: "Eventos", colors: ["#451a03", "#1c0c02", "#b45309"], text: "#fde047", shine: "#ffffff", pattern: "radial" },
+  { id: "sp_rulebreakers", name: "Rulebreakers Rompereglas", cat: "Eventos", colors: ["#1e1b4b", "#0f172a", "#ea580c"], text: "#ffffff", shine: "#ea580c", pattern: "glitch" },
+  { id: "sp_winter", name: "Winter Wildcards Invierno", cat: "Eventos", colors: ["#064e3b", "#022c22", "#e2e8f0"], text: "#ffffff", shine: "#93c5fd", pattern: "frost" },
+  { id: "sp_rttf", name: "Road to the Final (RTTF)", cat: "Eventos", colors: ["#1e3a8a", "#172554", "#38bdf8"], text: "#ffffff", shine: "#ffffff", pattern: "waves" },
+  { id: "sp_worldcup", name: "Copa Mundial Especial", cat: "Eventos", colors: ["#7f1d1d", "#4c0519", "#dfb646"], text: "#dfb646", shine: "#ffffff", pattern: "diagonal" },
+  { id: "sp_magma", name: "Fuerza de Magma", cat: "Especiales", colors: ["#ff3300", "#330000", "#ffcc00"], text: "#ffcc00", shine: "#ff3300", pattern: "stripes" },
+  { id: "sp_glitch_magenta", name: "Glitch Magenta Cyber", cat: "Especiales", colors: ["#000000", "#2b001a", "#ff007f"], text: "#00ffff", shine: "#ff007f", pattern: "glitch" },
+  { id: "sp_abyss", name: "Abismo Oceánico profundo", cat: "Especiales", colors: ["#001122", "#002244", "#00ffcc"], text: "#ffffff", shine: "#00ffcc", pattern: "frost" },
+  { id: "sp_matrix", name: "Código Binario Virtual", cat: "Especiales", colors: ["#000000", "#051105", "#00ff33"], text: "#00ff33", shine: "#00ff33", pattern: "lines" }
+];
+
+
+const FLAGS = {ar:'🇦🇷',br:'🇧🇷',fr:'🇫🇷',es:'🇪🇸',de:'🇩🇪',pt:'🇵🇹',gb:'🇬🇧',it:'🇮🇹',nl:'🇳🇱',co:'🇨🇴',uy:'🇺🇾',us:'🇺🇸',mx:'🇲🇽',sn:'🇸🇳',ng:'🇳🇬',hr:'🇭🇷',ma:'🇲🇦',jp:'🇯🇵'};
+const TEAMS = {fcb:['FCB','#a50044','#004d98'],rma:['RMA','#fff','#f0cb35'],mci:['MCI','#6cabdd','#1c2c5b'],lfc:['LFC','#c8102e','#f6eb61'],che:['CHE','#034694','#ccc'],mau:['MAN','#da291c','#fbe122'],psg:['PSG','#004170','#da291c'],bay:['FCB','#dc052d','#0066b2'],juv:['JUV','#000','#fff'],ama:['MIA','#f7b5cd','#00b8e3'],atm:['ATM','#cb3524','#272e61'],bvb:['BVB','#fde100','#000'],ars:['ARS','#ef0107','#063672'],nap:['NAP','#13b5cf','#fff']};
+
+const STATS_C = [{k:'RIT',l:'Ritmo'},{k:'TIR',l:'Tiro'},{k:'PAS',l:'Pase'},{k:'REG',l:'Regate'},{k:'DEF',l:'Defensa'},{k:'FIS',l:'Físico'}];
+const STATS_P = [{k:'EST',l:'Estirada'},{k:'PAR',l:'Paradas'},{k:'SAQ',l:'Saque'},{k:'REF',l:'Reflejos'},{k:'VEL',l:'Velocidad'},{k:'POS2',l:'Posición'}];
+
+// ---- ESTADO ----
+const S = {
+  card: CARDS[0],
+  photo: null,
+  pScale:100, pX:0, pY:0,
+  drag:false, dx:0, dy:0,
+  tipo:'campo',
+  custom:[],
+  stats:{RIT:81,TIR:89,PAS:90,REG:94,DEF:34,FIS:64,EST:80,PAR:85,SAQ:70,REF:88,VEL:65,POS2:82},
+  textColor:'#1a1000'
+};
+
+// ---- HELPERS ----
+const G = id => document.getElementById(id);
+function toast(m){const t=G('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)}
+
+// ---- GENERAR CARTA EN CANVAS ----
+function drawCardToCanvas(canvas, design, W=320, H=460){
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  const [c1,c2,c3] = design.colors || design.g || ['#333','#555','#111'];
+  const sh = design.shine || design.sh || '#ffffff';
+
+  // Fondo degradado
+  const grd = ctx.createLinearGradient(0,0,W,H);
+  grd.addColorStop(0,c1); grd.addColorStop(.5,c2); grd.addColorStop(1,c3);
+  ctx.fillStyle = grd;
+  roundRect(ctx,0,0,W,H,16); ctx.fill();
+
+  // Brillo diagonal
+  const shg = ctx.createLinearGradient(0,0,W,H);
+  shg.addColorStop(0,hexA(sh,.22)); shg.addColorStop(.5,hexA(sh,.05)); shg.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=shg; roundRect(ctx,0,0,W,H,16); ctx.fill();
+
+  // Borde exterior
+  ctx.strokeStyle = hexA(sh,.5); ctx.lineWidth=1.5;
+  roundStroke(ctx,5,5,W-10,H-10,13);
+
+  // Borde interior fino
+  ctx.strokeStyle = hexA(sh,.15); ctx.lineWidth=1;
+  roundStroke(ctx,13,13,W-26,H-26,9);
+
+  // Zona stats fondo
+  ctx.fillStyle = hexA(c3,.3);
+  roundRect(ctx,18,295,W-36,H-310,8); ctx.fill();
+
+  // Divisor stats
+  ctx.strokeStyle = hexA(sh,.2); ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(W/2,305); ctx.lineTo(W/2,H-40); ctx.stroke();
+
+  // Círculos decorativos
+  ctx.fillStyle = hexA(sh,.04);
+  ctx.beginPath(); ctx.arc(55,230,75,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(265,75,55,0,Math.PI*2); ctx.fill();
+
+  // Ícono bota footer
+  ctx.fillStyle = hexA(design.text || design.tc || '#1a1000',.25);
+  ctx.font='16px serif'; ctx.textAlign='center';
+  ctx.fillText('⚽',W/2,H-8);
+  ctx.textAlign='left';
+}
+function hexA(hex,a){
+  if(hex.startsWith('rgba')||hex.startsWith('rgb')) return hex;
+  let h=hex.replace('#','');
+  if(h.length===3) h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+  const r=parseInt(h.substring(0,2),16),g=parseInt(h.substring(2,4),16),b=parseInt(h.substring(4,6),16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.arcTo(x+w,y,x+w,y+r,r);ctx.lineTo(x+w,y+h-r);ctx.arcTo(x+w,y+h,x+w-r,y+h,r);ctx.lineTo(x+r,y+h);ctx.arcTo(x,y+h,x,y+h-r,r);ctx.lineTo(x,y+r);ctx.arcTo(x,y,x+r,y,r);ctx.closePath()}
+function roundStroke(ctx,x,y,w,h,r){roundRect(ctx,x,y,w,h,r);ctx.stroke()}
+
+// ---- GALERÍA ----
+function buildGallery(filter='all'){
+  const gal = G('gallery'); gal.innerHTML='';
+  const all = [...CARDS,...S.custom];
+  const list = filter==='all'?all:all.filter(c=>c.cat.toLowerCase()===filter.toLowerCase());
+  list.forEach(d=>{
+    const item=document.createElement('div');
+    item.className='gi'+(S.card?.id===d.id?' on':'');
+    item.dataset.id=d.id;
+    const cvs=document.createElement('canvas');
+    cvs.width=96; cvs.height=137;
+    if(d.imgSrc){
+      const img=new Image(); img.onload=()=>{
+        const ctx=cvs.getContext('2d');
+        ctx.save(); roundRect(ctx,0,0,96,137,6); ctx.clip();
+        ctx.drawImage(img,0,0,96,137); ctx.restore();
+      }; img.src=d.imgSrc;
+    } else {
+      drawCardToCanvas(cvs,d,96,137);
+    }
+    item.innerHTML=`<div class="gi-chk">✓</div><div class="gi-badge">Usar carta</div>`;
+    item.insertBefore(cvs,item.firstChild);
+    item.addEventListener('click',()=>selectCard(d));
+    gal.appendChild(item);
+  });
+}
+
+// ---- SELECCIONAR CARTA ----
+function selectCard(d){
+  S.card=d;
+  const bgc=G('cardBgCanvas'), bgImg=G('cardBg');
+  if(d.imgSrc){
+    bgImg.src=d.imgSrc; bgImg.style.display='block';
+    bgc.style.display='none';
+  } else {
+    bgImg.style.display='none'; bgc.style.display='block';
+    drawCardToCanvas(bgc,d,320,460);
+  }
+  // Actualizar color de texto overlay según carta
+  setOverlayColor(d.text || d.tc||'#1a1000');
+  document.querySelectorAll('.gi').forEach(el=>el.classList.toggle('on',el.dataset.id===d.id));
+  toast(`"${d.name || d.n}" seleccionada`);
+}
+
+function setOverlayColor(tc){
+  G('oRating').style.color=tc; G('oPos').style.color=tc; G('oName').style.color=tc;
+  document.querySelectorAll('.sv,.sk').forEach(el=>el.style.color=tc);
+  try{G('cN').value=tc.startsWith('#')?tc:'#1a1000';G('cS').value=tc.startsWith('#')?tc:'#1a1000';G('cR').value=tc.startsWith('#')?tc:'#1a1000';G('cP').value=tc.startsWith('#')?tc:'#1a1000';}catch(e){}
+}
+
+// ---- FOTO JUGADOR ----
+function setupPhoto(){
+  G('btnPhoto').onclick=()=>G('inputPhoto').click();
+  G('inputPhoto').onchange=e=>{
+    const f=e.target.files[0]; if(!f) return;
+    const r=new FileReader(); r.onload=ev=>{
+      S.photo=ev.target.result;
+      const img=G('phImg'); img.src=ev.target.result; img.style.display='block';
+      G('phctrl').style.display='flex';
+      applyPhotoTf(); toast('Foto actualizada');
+    }; r.readAsDataURL(f); e.target.value='';
+  };
+  G('rScale').oninput=e=>{S.pScale=+e.target.value;applyPhotoTf()};
+  G('rPX').oninput=e=>{S.pX=+e.target.value;applyPhotoTf()};
+  G('rPY').oninput=e=>{S.pY=+e.target.value;applyPhotoTf()};
+}
+function applyPhotoTf(){
+  G('phImg').style.transform=`scale(${S.pScale/100}) translate(${S.pX}px,${S.pY}px)`;
+  G('phImg').style.transformOrigin='center top';
+}
+function setupDrag(){
+  const wrap=G('phwrap');
+  wrap.addEventListener('mousedown',e=>{
+    if(!S.photo) return; S.drag=true;
+    S.dx=e.clientX-S.pX; S.dy=e.clientY-S.pY; wrap.style.cursor='grabbing';
+  });
+  document.addEventListener('mousemove',e=>{
+    if(!S.drag) return;
+    S.pX=e.clientX-S.dx; S.pY=e.clientY-S.dy;
+    G('rPX').value=Math.max(-200,Math.min(200,S.pX));
+    G('rPY').value=Math.max(-200,Math.min(200,S.pY));
+    applyPhotoTf();
+  });
+  document.addEventListener('mouseup',()=>{S.drag=false;wrap.style.cursor='grab'});
+  wrap.addEventListener('wheel',e=>{
+    e.preventDefault(); if(!S.photo) return;
+    S.pScale=Math.max(50,Math.min(300,S.pScale-e.deltaY*0.15));
+    G('rScale').value=Math.round(S.pScale); applyPhotoTf();
+  },{passive:false});
+  // Touch
+  let tx,ty;
+  wrap.addEventListener('touchstart',e=>{if(!S.photo)return;tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+  wrap.addEventListener('touchmove',e=>{
+    e.preventDefault(); if(!S.photo)return;
+    S.pX+=(e.touches[0].clientX-tx)*0.5; S.pY+=(e.touches[0].clientY-ty)*0.5;
+    tx=e.touches[0].clientX; ty=e.touches[0].clientY; applyPhotoTf();
+  },{passive:false});
+}
+
+// ---- FORMULARIO ----
+function setupForm(){
+  ['fN','fA','fVal','fPos','fPais','fEq','fLiga','fNum'].forEach(id=>G(id)?.addEventListener('input',updateOverlay));
+  G('fTipo').onchange=e=>{S.tipo=e.target.value;buildStats();updateOverlay()};
+}
+function updateOverlay(){
+  // Si es vista 3D o posterior, ocultar elementos frontal
+  if(S.isBack || S.is3D){
+    G('oRating').style.opacity='0';
+    G('oPos').style.opacity='0';
+    G('flagImg').style.opacity='0';
+    G('clubImg').style.opacity='0';
+    G('oName').style.opacity='0';
+    document.querySelectorAll('.sc, .co-stats').forEach(el=>el.style.opacity='0');
+    return;
+  }
+  
+  // Vista frontal normal
+  G('oRating').style.opacity='1';
+  G('oPos').style.opacity='1';
+  G('flagImg').style.opacity='1';
+  G('clubImg').style.opacity='1';
+  G('oName').style.opacity='1';
+  document.querySelectorAll('.sc, .co-stats').forEach(el=>el.style.opacity='1');
+  
+  const ap=G('fA').value||G('fN').value||'';
+  G('oRating').textContent=G('fVal').value||'--';
+  G('oPos').textContent=G('fPos').value||'DC';
+  G('oName').textContent=ap.toUpperCase();
+  // Bandera
+  const p=G('fPais').value; const fe=FLAGS[p]||'🏳️';
+  G('flagImg').src=emojiURL(fe,42,28); G('flagImg').style.display='block';
+  // Escudo
+  const eq=G('fEq').value; const td=TEAMS[eq]||['?','#888','#fff'];
+  G('clubImg').src=shieldURL(td[0],td[1],td[2]); G('clubImg').style.display='block';
+  updateStats();
+}
+function emojiURL(e,w,h){
+  const c=document.createElement('canvas'); c.width=w;c.height=h;
+  const ctx=c.getContext('2d'); ctx.font=`${Math.min(w,h)*.82}px serif`;
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(e,w/2,h/2+1);
+  return c.toDataURL();
+}
+function shieldURL(abbr,c1,c2){
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 46" width="40" height="46">
+    <path d="M20 2L38 9v18Q38 40 20 45 2 40 2 27V9Z" fill="${c1}" stroke="${c2}" stroke-width="1.5"/>
+    <path d="M20 2L38 9v18Q38 40 20 45Z" fill="${c2}" fill-opacity=".3"/>
+    <text x="20" y="28" text-anchor="middle" font-size="9" font-weight="800" fill="${c2}" font-family="sans-serif">${abbr}</text>
+  </svg>`;
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
+function updateStats(){
+  const defs=S.tipo==='portero'?STATS_P:STATS_C;
+  defs.forEach(({k,l},i)=>{
+    G('s'+i).textContent=S.stats[k]??80;
+    G('k'+i).textContent=l.substring(0,3).toUpperCase();
+  });
+}
+
+// ---- STATS GRID ----
+function buildStats(){
+  const grid=G('statsGrid'); grid.innerHTML='';
+  const defs=S.tipo==='portero'?STATS_P:STATS_C;
+  defs.forEach(({k,l})=>{
+    const v=S.stats[k]??80;
+    const row=document.createElement('div'); row.className='sr-row';
+    row.innerHTML=`<div class="slr"><span>${l}</span><span class="sv2" id="sv_${k}">${v}</span></div>
+    <input type="range" min="1" max="99" value="${v}" step="1"/>`;
+    row.querySelector('input').oninput=e=>{
+      S.stats[k]=+e.target.value;
+      G('sv_'+k).textContent=e.target.value;
+      updateStats();
+    };
+    grid.appendChild(row);
+  });
+}
+
+// ---- ESTILOS ----
+function setupStyles(){
+  G('cN').oninput=e=>G('oName').style.color=e.target.value;
+  G('cS').oninput=e=>document.querySelectorAll('.sv,.sk').forEach(el=>el.style.color=e.target.value);
+  G('cR').oninput=e=>G('oRating').style.color=e.target.value;
+  G('cP').oninput=e=>G('oPos').style.color=e.target.value;
+  G('sN').oninput=e=>G('oName').style.fontSize=e.target.value+'px';
+  G('oDark').oninput=e=>{
+    let ov=G('darkOv');
+    if(!ov){ov=document.createElement('div');ov.id='darkOv';ov.style.cssText='position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:16px;background:#000';G('stage').appendChild(ov)}
+    ov.style.opacity=e.target.value/100;
+  };
+}
+
+// ---- TABS ----
+function setupTabs(){
+  document.querySelectorAll('.tab').forEach(tab=>{
+    tab.onclick=()=>{
+      document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+      document.querySelectorAll('.tc').forEach(c=>c.classList.remove('on'));
+      tab.classList.add('on'); G('tc-'+tab.dataset.t).classList.add('on');
+    };
+  });
+}
+
+// ---- FILTROS ----
+function setupFilters(){
+  document.querySelectorAll('.fb').forEach(b=>{
+    b.onclick=()=>{
+      document.querySelectorAll('.fb').forEach(x=>x.classList.remove('on'));
+      b.classList.add('on'); buildGallery(b.dataset.f);
+    };
+  });
+}
+
+// ---- AGREGAR PLANTILLA ----
+function setupAddTpl(){
+  G('btnAddTpl').onclick=()=>G('inputTpl').click();
+  G('inputTpl').onchange=e=>{
+    const f=e.target.files[0]; if(!f) return;
+    const r=new FileReader(); r.onload=ev=>{
+      const d={id:'c_'+Date.now(),name:f.name.replace(/\.[^.]+$/,''),cat:'Especiales',colors:['#333','#555','#111'],text:'#ffffff',shine:'#ffffff',imgSrc:ev.target.result};
+      S.custom.push(d); buildGallery('all'); selectCard(d);
+      toast('Plantilla personalizada agregada');
+    }; r.readAsDataURL(f); e.target.value='';
+  };
+}
+
+// ---- DESCARGAR ----
+async function download(){
+  toast('Generando imagen…');
+  try{
+    // Crear animación de rebote y giro
+    const ballAnim=document.createElement('div');
+    ballAnim.className='download-animation';
+    ballAnim.textContent='⚽';
+    document.body.appendChild(ballAnim);
+    
+    // Esperar animación
+    await new Promise(r=>setTimeout(r,800));
+    
+    // Generar confeti
+    createConfetti();
+    
+    // Renderizar y descargar
+    const canvas=await renderCard();
+    const a=document.createElement('a');
+    a.download=`carta_${(G('fA').value||'jugador').toUpperCase()}.png`;
+    a.href=canvas.toDataURL('image/png'); 
+    a.click();
+    
+    // Limpiar animación
+    ballAnim.remove();
+    toast('¡Carta descargada! 🎉');
+  }catch(err){toast('Error: '+err.message);console.error(err)}
+}
+
+function createConfetti(){
+  const colors=['#ff6b6b','#4ecdc4','#45b7d1','#ffd93d','#6bcf7f','#c44569'];
+  for(let i=0;i<50;i++){
+    const confetti=document.createElement('div');
+    confetti.className='confetti';
+    const color=colors[Math.floor(Math.random()*colors.length)];
+    const size=Math.random()*8+4;
+    confetti.style.left=Math.random()*window.innerWidth+'px';
+    confetti.style.top=Math.random()*window.innerHeight+'px';
+    confetti.style.width=size+'px';
+    confetti.style.height=size+'px';
+    confetti.style.backgroundColor=color;
+    confetti.style.borderRadius='50%';
+    confetti.style.opacity='0.8';
+    confetti.style.animation=`confettiFall ${2+Math.random()*1}s ease-in forwards`;
+    document.body.appendChild(confetti);
+    setTimeout(()=>confetti.remove(),3000);
+  }
+}
+
+async function renderCard(){
+  const W=320,H=460,SC=2;
+  const canvas=document.createElement('canvas');
+  canvas.width=W*SC; canvas.height=H*SC;
+  const ctx=canvas.getContext('2d'); ctx.scale(SC,SC);
+
+  // SI ES VISTA POSTERIOR: Dibujar balón decorativo
+  if(S.isBack){
+    // Fondo
+    if(S.card){
+      if(S.card.imgSrc){
+        await drawImg(ctx,S.card.imgSrc,0,0,W,H,16);
+      } else {
+        const tmpC=document.createElement('canvas');
+        drawCardToCanvas(tmpC,S.card,W,H);
+        ctx.drawImage(tmpC,0,0,W,H);
+      }
+    }
+    
+    // Dibujar balón decorativo elegante centrado
+    const centerX=W/2, centerY=H/2+20;
+    const ballRadius=80;
+    
+    // Balón grande semi-transparente
+    ctx.globalAlpha=0.08;
+    ctx.font='italic 900 320px Arial';
+    ctx.fillStyle='#fff';
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    ctx.fillText('⚽',centerX,centerY);
+    ctx.globalAlpha=1;
+    
+    // Patrón decorativo alrededor del balón
+    ctx.strokeStyle='rgba(255,255,255,0.1)';
+    ctx.lineWidth=2;
+    for(let i=0; i<3; i++){
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, ballRadius-i*20, 0, Math.PI*2);
+      ctx.stroke();
+    }
+    
+    return canvas;
+  }
+
+  // 1. Fondo carta
+  if(S.card){
+    if(S.card.imgSrc){
+      await drawImg(ctx,S.card.imgSrc,0,0,W,H,16);
+    } else {
+      // Redibujar fondo
+      const tmpC=document.createElement('canvas');
+      drawCardToCanvas(tmpC,S.card,W,H);
+      ctx.drawImage(tmpC,0,0,W,H);
+    }
+  }
+
+  // 2. Foto jugador
+  if(S.photo){
+    const stage=G('stage'); const phw=G('phwrap');
+    const sr=stage.getBoundingClientRect(); const wr=phw.getBoundingClientRect();
+    const rx=wr.left-sr.left, ry=wr.top-sr.top, rw=wr.width, rh=wr.height;
+    ctx.save();
+    ctx.beginPath(); roundRect(ctx,rx,ry,rw,rh,4); ctx.clip();
+    const sc=S.pScale/100;
+    const dw=rw*sc, dh=rh*sc;
+    const cx=rx+rw/2+S.pX*sc, cy=ry+S.pY*sc;
+    const img=new Image(); img.src=S.photo;
+    await new Promise(r=>{img.complete?r():(img.onload=r)});
+    ctx.drawImage(img,cx-dw/2,cy,dw,dh);
+    ctx.restore();
+  }
+
+  // 3. Oscurecer
+  const ov=G('darkOv');
+  if(ov){ctx.fillStyle=`rgba(0,0,0,${parseFloat(ov.style.opacity)||0})`;roundRect(ctx,0,0,W,H,16);ctx.fill()}
+
+  // DECORACIÓN: Bandera épica de fondo
+  const pais=G('fPais').value;
+  const flagEmojis={ar:'🇦🇷',br:'🇧🇷',fr:'🇫🇷',es:'🇪🇸',de:'🇩🇪',it:'🇮🇹',gb:'🇬🇧',pt:'🇵🇹',nl:'🇳🇱',co:'🇨🇴',uy:'🇺🇾',us:'🇺🇸',mx:'🇲🇽',sn:'🇸🇳',ng:'🇳🇬',hr:'🇭🇷',ma:'🇲🇦',jp:'🇯🇵',ec:'🇪🇨',pe:'🇵🇪',ch:'🇨🇭',at:'🇦🇹',se:'🇸🇪',cz:'🇨🇿',be:'🇧🇪',kr:'🇰🇷',au:'🇦🇺',eg:'🇪🇬',gh:'🇬🇭',ca:'🇨🇦',sa:'🇸🇦',ie:'🇮🇪'};
+  const flag=flagEmojis[pais]||'🏴';
+  ctx.globalAlpha=0.08;
+  ctx.font='italic 900 200px "Segoe UI",sans-serif';
+  ctx.fillStyle='#fff';
+  ctx.textAlign='center';
+  ctx.fillText(flag,W/2,H/1.5);
+  ctx.globalAlpha=1;
+
+  // 4. Valoración
+  ctx.fillStyle=G('cR').value||'#1a1000';
+  ctx.font='italic 900 44px "Segoe UI",sans-serif';
+  ctx.fillText(G('oRating').textContent,28,62);
+
+  // 5. Posición
+  ctx.fillStyle=G('cP').value||'#1a1000';
+  ctx.font='800 18px "Segoe UI",sans-serif';
+  ctx.fillText(G('oPos').textContent,28,97);
+
+  // 6. Bandera
+  const fi=G('flagImg'); if(fi.src&&fi.src!==location.href) await drawImg(ctx,fi.src,28,112,40,26);
+
+  // 7. Escudo
+  const ci=G('clubImg'); if(ci.src&&ci.src!==location.href) await drawImg(ctx,ci.src,27,143,38,38);
+
+  // 8. Nombre
+  ctx.fillStyle=G('cN').value||'#1a1000';
+  const ns=parseInt(G('sN').value)||22;
+  ctx.font=`900 ${ns}px "Segoe UI",sans-serif`;
+  ctx.textAlign='center'; ctx.fillText(G('oName').textContent,W/2,313); ctx.textAlign='left';
+
+  // 9. Stats
+  ctx.fillStyle=G('cS').value||'#1a1000';
+  const defs=S.tipo==='portero'?STATS_P:STATS_C;
+  const cols=[[0,1,2],[3,4,5]];
+  cols.forEach((idxs,col)=>{
+    idxs.forEach((si,row)=>{
+      const def=defs[si]; const v=S.stats[def.k]??80;
+      const x=col===0?55:172, y=338+row*26;
+      ctx.font='900 17px "Segoe UI",sans-serif';
+      ctx.fillText(String(v),x,y);
+      ctx.font='700 9px "Segoe UI",sans-serif';
+      ctx.fillText(def.l.substring(0,3).toUpperCase(),x+22,y);
+    });
+  });
+
+  return canvas;
+}
+
+async function drawImg(ctx,src,x,y,w,h,r=0){
+  return new Promise(res=>{
+    const img=new Image(); img.crossOrigin='anonymous';
+    img.onload=()=>{
+      if(r){ctx.save();ctx.beginPath();roundRect(ctx,x,y,w,h,r);ctx.clip()}
+      ctx.drawImage(img,x,y,w,h);
+      if(r) ctx.restore(); res();
+    }; img.onerror=res; img.src=src;
+  });
+}
+
+// ---- MODAL PREVIEW ----
+async function showPreview(){
+  G('modal').style.display='flex';
+  try{
+    const c=await renderCard();
+    const pv=G('prevCanvas'); pv.width=290; pv.height=417;
+    pv.getContext('2d').drawImage(c,0,0,290,417);
+  }catch(e){console.error(e)}
+}
+
+// ---- LIMPIAR ----
+function clearAll(){
+  G('fN').value=''; G('fA').value=''; G('fVal').value='75';
+  G('fPos').value='DC'; G('fPais').value='ar'; G('fEq').value='fcb';
+  G('fLiga').value='LaLiga'; G('fNum').value='10';
+  S.photo=null; G('phImg').style.display='none'; G('phctrl').style.display='none';
+  S.pScale=100; S.pX=0; S.pY=0;
+  Object.keys(S.stats).forEach(k=>S.stats[k]=75);
+  buildStats(); updateOverlay(); toast('Campos limpiados');
+}
+
+// ---- PLACEHOLDER ----
+function addPlaceholder(){
+  const ph=document.createElement('div'); ph.className='ph-pl'; ph.id='placeholder';
+  ph.innerHTML=`<svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg><p>Selecciona un diseño<br>de la galería izquierda</p>`;
+  G('stage').appendChild(ph);
+}
+
+// ---- INIT ----
+function init(){
+  addPlaceholder();
+  buildGallery();
+  selectCard(CARDS[0]);
+  buildStats();
+  updateOverlay();
+  setupPhoto();
+  setupDrag();
+  setupForm();
+  setupStyles();
+  setupTabs();
+  setupFilters();
+  setupAddTpl();
+
+  G('btnDl').onclick=download;
+  G('btnPrev').onclick=showPreview;
+  G('btnDlFinal').onclick=download;
+  G('mclose').onclick=()=>G('modal').style.display='none';
+  G('modal').onclick=e=>{if(e.target===G('modal'))G('modal').style.display='none'};
+  G('btnClr').onclick=clearAll;
+
+  G('nb1').onclick=()=>{G('nb1').classList.add('on');G('nb2').classList.remove('on')};
+  G('nb2').onclick=()=>{G('nb2').classList.add('on');G('nb1').classList.remove('on');toast('Galería en la barra izquierda')};
+
+  G('ftFront').onclick=()=>{
+    G('ftFront').classList.add('on');
+    G('ftBack').classList.remove('on');
+    G('ft3D').classList.remove('on');
+    S.isBack=false;
+    S.is3D=false;
+    const stage=G('stage');
+    stage.style.animation='none';
+    stage.classList.remove('rotating3d');
+    setTimeout(()=>{
+      stage.style.animation='cardFlip 0.6s ease-in-out';
+      stage.style.transform='rotateY(0deg)';
+      updateOverlay();
+    },10);
+  };
+  
+  G('ftBack').onclick=()=>{
+    G('ftBack').classList.add('on');
+    G('ftFront').classList.remove('on');
+    G('ft3D').classList.remove('on');
+    S.isBack=true;
+    S.is3D=false;
+    const stage=G('stage');
+    stage.style.animation='none';
+    stage.classList.remove('rotating3d');
+    setTimeout(()=>{
+      stage.style.animation='cardFlip 0.6s ease-in-out';
+      stage.style.transform='rotateY(180deg)';
+      updateOverlay();
+    },10);
+  };
+  
+  G('ft3D').onclick=()=>{
+    G('ft3D').classList.add('on');
+    G('ftFront').classList.remove('on');
+    G('ftBack').classList.remove('on');
+    S.is3D=true;
+    S.isBack=false;
+    const stage=G('stage');
+    stage.style.animation='none';
+    stage.classList.add('rotating3d');
+    stage.style.transform='rotateY(0deg)';
+    toast('🔄 Girando en 3D...');
+    updateOverlay();
+  };
+
+  // Agregar CSS para animaciones
+  const style=document.createElement('style');
+  style.textContent=`
+    @keyframes ballBounce{0%,100%{transform:translateY(0) rotateZ(0deg)}25%{transform:translateY(-30px) rotateZ(90deg)}50%{transform:translateY(-50px) rotateZ(180deg)}75%{transform:translateY(-30px) rotateZ(270deg)}}
+    @keyframes ballSpin{0%{transform:rotateZ(0deg) scale(1)}100%{transform:rotateZ(360deg) scale(1)}}
+    @keyframes cardFlip{0%{transform:rotateY(0deg)}100%{transform:rotateY(180deg)}}
+    @keyframes card3D{0%{transform:rotateY(0deg) rotateX(5deg)}25%{transform:rotateY(90deg) rotateX(5deg)}50%{transform:rotateY(180deg) rotateX(5deg)}75%{transform:rotateY(270deg) rotateX(5deg)}100%{transform:rotateY(360deg) rotateX(5deg)}}
+    @keyframes confettiFall{0%{transform:translateY(0) rotateZ(0deg);opacity:1}100%{transform:translateY(800px) rotateZ(720deg);opacity:0}}
+    .stage.flipping{animation:cardFlip 0.6s ease-in-out forwards;transform-style:preserve-3d}
+    .stage.rotating3d{animation:card3D 4s linear infinite;transform-style:preserve-3d}
+    .ball-anim{animation:ballBounce 0.8s ease-in-out}
+    .download-animation{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:10000;font-size:120px;animation:ballSpin 0.8s linear;pointer-events:none}
+    .confetti{position:fixed;width:10px;height:10px;z-index:9999;pointer-events:none}
+  `;
+  document.head.appendChild(style);
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+
+<script id="chatgpt-upgrade-js">
+document.addEventListener('DOMContentLoaded',()=>{
+ const stage=document.getElementById('stage');
+ if(stage) stage.style.margin='0 auto';
+
+ const input=document.getElementById('inputPhoto');
+ const img=document.getElementById('phImg');
+
+ if(input && img){
+   input.addEventListener('change',e=>{
+      const f=e.target.files?.[0];
+      if(!f) return;
+      const r=new FileReader();
+      r.onload=ev=>{
+        img.src=ev.target.result;
+        img.style.display='block';
+        img.style.background='transparent';
+      };
+      r.readAsDataURL(f);
+   });
+ }
+
+ document.querySelectorAll('button').forEach(btn=>{
+   if(!btn.type) btn.type='button';
+ });
+});
+</script>
+
+
+<script id="bg-transparent-upgrade">
+document.addEventListener('DOMContentLoaded',()=>{
+ const img=document.getElementById('phImg');
+ if(img){
+   img.style.background='transparent';
+   img.style.mixBlendMode='screen';
+ }
+});
+</script>
+
+</body>
+</html>
